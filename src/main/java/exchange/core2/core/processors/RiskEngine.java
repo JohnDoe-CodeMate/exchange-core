@@ -61,6 +61,8 @@ public final class RiskEngine implements WriteBytesMarshallable {
     public static final ISerializationProcessor.SerializedModuleType MODULE_RE =
             ISerializationProcessor.SerializedModuleType.RISK_ENGINE;
 
+    private static final long MAX_ORDER_SIZE = 100_000L;
+
     // state
     private final SymbolSpecificationProvider symbolSpecificationProvider;
     private final UserProfileService userProfileService;
@@ -461,6 +463,10 @@ public final class RiskEngine implements WriteBytesMarshallable {
         if (cfgIgnoreRiskProcessing) {
             // skip processing
             return CommandResultCode.VALID_FOR_MATCHING_ENGINE;
+        }
+
+        if (cmd.size > MAX_ORDER_SIZE) {
+            return CommandResultCode.RISK_NSF;
         }
 
         // check if account has enough funds
